@@ -148,3 +148,21 @@ def concerns(city, region):
     """Homeowner voice-of-customer. Reddit is often crawler-blocked; the model uses web search across
     Reddit + forums + Q&A and flags thin sourcing rather than fabricating."""
     return _ask_json(f"""Using web search across Reddit, homeowner forums, and Q&A sites, find the top 4 things HOMEOWNERS in {city}, {region} (and similar US markets) actually care/worry about most when hiring a house painter (e.g. 'is this price fair?', 'who did you actually use?', durability, disruption). For each return: title, explanation (1-2 sentences), quotes (array of short verbatim phrases you actually found - empty array if none), source. If sourcing is thin, say so in the source field. Do NOT fabricate quotes. Return a JSON array of objects with keys: title, explanation, quotes, source.""") or []
+
+
+def community_identity(client_name, city, region):
+    """Local-pride / identity research: what the community takes PRIDE in and identifies with, each
+    turned into a 'how to relate in ad copy' angle so the client's ads sound like a neighbor, not an
+    outsider. Grounded in real cited local sources — never fabricated. Returns {summary, items[]}."""
+    data = _ask_json(f"""Using web search, research what the local community in {city}, {region} takes PRIDE in and personally IDENTIFIES with — the local-pride trends a homeowner there would instantly recognize. Pull from local tourism / city sites, the city or county 'about/history' page, local press & magazines, Wikipedia for the city/county, 'what {city} is known for' / 'reasons to love {city}' articles, signature local events / teams / festivals, the natural setting & outdoors, local industry & maker heritage, and resident reviews (Niche/Redfin).
+This is for a painting contractor ({client_name}) that wants its Meta ad copy to sound like a neighbor, not an outsider.
+Return a JSON object with keys:
+- summary: ONE paragraph on the community's overall character and how locals want to be spoken to.
+- items: 5-7 objects, each with keys title, explanation (the trend, 1-2 sentences), copy_angle (how a local painter can use this pride point to relate in ad copy), source (the real source you found it in). Include at least ONE item that is a TONE directive for ALL of the client's copy.
+Ground EVERY item in a real, cited local source. If the market is thin, return fewer items. NEVER fabricate a landmark, event, team, or claim.""") or {}
+    if isinstance(data, list):              # tolerate the model returning just the items array
+        data = {"summary": "", "items": data}
+    items = data.get("items") or []
+    for it in items:
+        it.setdefault("copy_angle", ""); it.setdefault("source", "")
+    return {"summary": data.get("summary", "") or "", "items": items[:7]}
