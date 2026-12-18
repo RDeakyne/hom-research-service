@@ -153,6 +153,9 @@ def run(client_id: str, log=print):
     comps = _safe(lambda: research.competitors(name, city, region, services, [z["zip"] for z in fund] or zips), [], "competitors")
     comps_complaints = _safe(lambda: research.complaints(city, region), [], "complaints")
     homeowner_concerns = _safe(lambda: research.concerns(city, region), [], "concerns")
+    # Community Pride & Identity — what the local area takes pride in / identifies with, each with a
+    # "how to relate in ad copy" angle. Runs for EVERY client (core deliverable), best-effort.
+    community = _safe(lambda: research.community_identity(name, city, region), {}, "community_identity")
 
     # Identity Analysis (Mission 1): how the client's own company describes itself vs. how the market
     # perceives it. Reads the client's Company Info (website/GBP/social + intake) for the self side and
@@ -196,11 +199,14 @@ def run(client_id: str, log=print):
         "audience_rationale": _rationale(income_threshold, len(fund), len(hq), len(expansion)),
         "top_concerns": homeowner_concerns,
         "top_complaints": comps_complaints,
+        "community_identity_summary": community.get("summary", ""),
+        "community_identity": community.get("items", []),
         "competitors": comps,
         "competition": comp,
         "sources": "Demographics: Census ACS 5-yr via Census Reporter (B19001/B15003/B11001/B01001/B25077/B25003/B25024). "
                    "Homeowner households (ages 35-75): Census B25007 (owner-occupied by age of householder). "
                    "Reviews & USPs: competitor websites + Google/Yelp/BBB. Concerns: Reddit/forums via web search (flag where thin). "
+                   "Community pride & identity: local tourism/city/county sites, local press, Wikipedia, resident reviews via web search (cited per item; never fabricated). "
                    "Competitor Meta ads = MANUAL CHECK. Household counts = Census owner-occupied, ages 35-75; pull reachable size from Meta Ads Manager. "
                    "Local competition: Google Places API (painting contractors within 25 mi of the market center; 'established' = >=50 Google reviews).",
         "status": "Done", "status_note": f"{len(fund)} FUND / {len(expansion)} expansion / {len(scored)-len(fund)-len(expansion)} excluded{_warn}",
